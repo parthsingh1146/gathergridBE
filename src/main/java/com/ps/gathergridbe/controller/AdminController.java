@@ -1,40 +1,47 @@
 package com.ps.gathergridbe.controller;
 
-import com.ps.gathergridbe.entity.User;
-import com.ps.gathergridbe.enums.UserRole;
-import com.ps.gathergridbe.repository.UserRepository;
-import org.springframework.http.ResponseEntity;
+import com.ps.gathergridbe.dto.EventResponse;
+import com.ps.gathergridbe.dto.UserResponse;
+import com.ps.gathergridbe.service.AdminService;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
-    private final UserRepository userRepository;
 
-    public AdminController(UserRepository userRepository) {
-        this.userRepository = userRepository;
+    private final AdminService adminService;
+
+    public AdminController(AdminService adminService) {
+        this.adminService = adminService;
     }
 
     @PatchMapping("/users/{userId}/promote-organizer")
-    public ResponseEntity<Object> promoteToOrganizer(@PathVariable UUID userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+    public UserResponse promoteToOrganizer(@PathVariable UUID userId) {
+        return adminService.promoteToOrganizer(userId);
+    }
 
-        user.setRole(UserRole.ORGANIZER);
-        userRepository.save(user);
+    @GetMapping("/events/pending")
+    public List<EventResponse> getPendingEvents() {
+        return adminService.getPendingEvents();
+    }
 
-        return ResponseEntity.ok(Map.of(
-                "message", "User promoted to ORGANIZER successfully",
-                "email", user.getEmail(),
-                "role", user.getRole().name()
-        ));
+    @PatchMapping("/events/{eventId}/approve")
+    public EventResponse approveEvent(@PathVariable UUID eventId) {
+        return adminService.approveEvent(eventId);
+    }
+
+    @PatchMapping("/events/{eventId}/reject")
+    public EventResponse rejectEvent(@PathVariable UUID eventId) {
+        return adminService.rejectEvent(eventId);
+    }
+
+    @PatchMapping("/events/{eventId}/cancel")
+    public EventResponse cancelEvent(@PathVariable UUID eventId) {
+        return adminService.cancelEvent(eventId);
     }
 }

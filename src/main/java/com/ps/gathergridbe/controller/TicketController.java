@@ -1,7 +1,9 @@
 package com.ps.gathergridbe.controller;
 
 import com.ps.gathergridbe.dto.TicketResponse;
+import com.ps.gathergridbe.entity.User;
 import com.ps.gathergridbe.service.TicketService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -18,13 +20,13 @@ public class TicketController {
 
     @GetMapping("/{ticketNo}")
     public TicketResponse getTicketByNumber(
-            @PathVariable String ticketNo) {
-       return ticketService.getTicketByNumber(ticketNo);
+            @PathVariable String ticketNo , @AuthenticationPrincipal User currentUser) {
+       return ticketService.getTicketByNumber(ticketNo,currentUser);
     }
 
     @GetMapping("/booking/{bookingId}")
     public TicketResponse getTicketByBookingId(
-            @PathVariable UUID bookingId) {
-        return ticketService.getTicketByBookingId(bookingId);
+            @PathVariable UUID bookingId, @AuthenticationPrincipal User currentUser) {
+        return ticketService.getTicketByBookingId(bookingId ,currentUser);
     }
 }

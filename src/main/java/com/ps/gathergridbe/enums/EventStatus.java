@@ -2,7 +2,7 @@ package com.ps.gathergridbe.enums;
 
 public enum EventStatus {
     DRAFT,
-    CREATED,
-    CANCELED,
-    APPROVED
+    APPROVED,
+    REJECTED,
+    CANCELED
 }

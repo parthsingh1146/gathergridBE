@@ -1,12 +1,14 @@
-
 package com.ps.gathergridbe.controller;
 
 import com.ps.gathergridbe.dto.EventResourceCreateRequest;
 import com.ps.gathergridbe.dto.EventResourceResponse;
+import com.ps.gathergridbe.entity.User;
 import com.ps.gathergridbe.enums.ResourceType;
 import com.ps.gathergridbe.service.EventResourceService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,9 +27,11 @@ public class EventResourceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public EventResourceResponse createResource(
-            @Valid @RequestBody EventResourceCreateRequest request) {
-        return eventResourceService.createResource(request);
+            @Valid @RequestBody EventResourceCreateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return eventResourceService.createResource(request, currentUser);
     }
 
     @GetMapping("/event/{eventId}")
@@ -44,16 +48,20 @@ public class EventResourceController {
     }
 
     @PatchMapping("/{resourceId}")
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
     public EventResourceResponse editResource(
             @PathVariable UUID resourceId,
-            @Valid @RequestBody EventResourceCreateRequest request) {
-        return eventResourceService.editResource(resourceId, request);
+            @Valid @RequestBody EventResourceCreateRequest request,
+            @AuthenticationPrincipal User currentUser) {
+        return eventResourceService.editResource(resourceId, request, currentUser);
     }
 
     @DeleteMapping("/{resourceId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteResource(@PathVariable UUID resourceId) {
-        eventResourceService.deleteResource(resourceId);
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'ADMIN')")
+    public void deleteResource(
+            @PathVariable UUID resourceId,
+            @AuthenticationPrincipal User currentUser) {
+        eventResourceService.deleteResource(resourceId, currentUser);
     }
 }
-

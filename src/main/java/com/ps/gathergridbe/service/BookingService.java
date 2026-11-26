@@ -13,6 +13,7 @@ import com.ps.gathergridbe.repository.EventRepository;
 import com.ps.gathergridbe.repository.UserRepository;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,14 +27,16 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
+    private final TicketService ticketService;
 
     public BookingService(
             BookingRepository bookingRepository,
             EventRepository eventRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository, TicketService ticketService) {
         this.bookingRepository = bookingRepository;
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
+        this.ticketService = ticketService;
     }
 
     @Transactional
@@ -42,8 +45,8 @@ public class BookingService {
         User user = userRepository.findById(userId).orElseThrow(
                 ()->new EntityNotFoundException("user not found"));
 
-        Event event = eventRepository.findById(request.eventId()).orElseThrow(
-                ()->new EntityNotFoundException("Event not found")
+        Event event = eventRepository.findByIdWithLock(request.eventId()).orElseThrow(
+                () -> new EntityNotFoundException("Event not found")
         );
 
         if (event.getStatus() != EventStatus.APPROVED) {
@@ -70,6 +73,7 @@ public class BookingService {
         }
         Booking booking = new Booking(user,event);
         Booking savedBooking = bookingRepository.save(booking);
+        ticketService.createTicketForBooking(savedBooking);
         return BookingResponse.from(savedBooking);
     }
 
@@ -89,7 +93,7 @@ public class BookingService {
                 ()-> new EntityNotFoundException("Booking not found")
         );
         if (!booking.getUser().getId().equals(userId)) {
-            throw new EntityExistsException(
+            throw new AccessDeniedException(
                     "This booking does not belong to you");
         }
         if(booking.getStatus() == BookingStatus.CANCELLED){

@@ -1,9 +1,10 @@
 package com.ps.gathergridbe.controller;
 
-import com.ps.gathergridbe.dto.RegisterRequest;
 import com.ps.gathergridbe.dto.UserResponse;
+import com.ps.gathergridbe.entity.User;
 import com.ps.gathergridbe.service.UserService;
-import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -18,19 +19,20 @@ public class UserController {
         this.userService = userService;
     }
 
+    @GetMapping("/me")
+    public UserResponse getCurrentUser(@AuthenticationPrincipal User currentUser) {
+        return UserResponse.from(currentUser);
+    }
 
     @GetMapping("/{id}")
-    public UserResponse getUserById(@PathVariable UUID id){
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserResponse getUserById(@PathVariable UUID id) {
         return userService.getUserById(id);
     }
 
     @GetMapping("/email/{email}")
-    public UserResponse fetchByEmail(@PathVariable String email){
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserResponse fetchByEmail(@PathVariable String email) {
         return userService.getUserByEmail(email);
-    }
-
-    @PostMapping("/register")
-    public UserResponse registerUser(@RequestBody @Valid RegisterRequest registerRequest){
-        return userService.registerUser(registerRequest);
     }
 }
