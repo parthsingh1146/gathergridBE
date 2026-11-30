@@ -1,0 +1,18 @@
+spring.application.name=gathergridBE
+
+# PostgreSQL Database Configuration
+spring.datasource.url=jdbc:postgresql://localhost:5432/gathergrid
+spring.datasource.username=your_postgres_username
+spring.datasource.password=your_postgres_password
+
+# JPA / Hibernate
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+
+# JWT Configuration (Minimum 256-bit / 32+ characters secret)
+jwt.secret=replace_with_a_strong_32_plus_char_secret_key
+jwt.expiration=86400000
+
+# CORS Allowed Origins (Frontend URLs)
+app.cors.allowed-origins=http://localhost:5173,http://localhost:3000
